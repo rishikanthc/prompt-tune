@@ -1,6 +1,6 @@
 type Listener<T> = (value: T) => void;
 
-export class Store<T extends Record<string, unknown>> {
+export class Store<T extends object> {
   private value: T;
   private listeners: Set<Listener<T>> = new Set();
 
