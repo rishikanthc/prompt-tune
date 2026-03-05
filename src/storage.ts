@@ -1,10 +1,12 @@
+import type { ParamState, PromptState, SettingsState } from './state';
+
 const STORAGE_KEY = 'prompt-tune-state';
 
 export interface PersistedState {
   version?: number;
-  prompts?: { system: string; task: string };
-  params?: Record<string, number>;
-  settings?: { serverUrl: string; apiMode: string; modelId: string };
+  prompts?: PromptState;
+  params?: ParamState;
+  settings?: SettingsState;
 }
 
 export function debounce<T extends (...args: unknown[]) => void>(fn: T, ms: number): T {
