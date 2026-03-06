@@ -7,6 +7,7 @@ export async function generateCompletion(options: GenerateOptions): Promise<void
   const prompt = system ? `${system}\n\n${task}` : task;
 
   const body = {
+    model: options.modelId || 'default',
     prompt,
     stream: true,
     ...buildParamBody(params),
@@ -16,7 +17,7 @@ export async function generateCompletion(options: GenerateOptions): Promise<void
   let thinkBuffer = '';
 
   try {
-    const response = await fetch(`${serverUrl}/completion`, {
+    const response = await fetch(`${serverUrl}/v1/completions`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
@@ -32,12 +33,13 @@ export async function generateCompletion(options: GenerateOptions): Promise<void
     await processSSEStream(
       response,
       (parsed) => {
-        const content = parsed.content as string | undefined;
-        const stop = parsed.stop as boolean | undefined;
+        const choices = parsed.choices as Array<Record<string, unknown>> | undefined;
+        const text = choices?.[0]?.text as string | undefined;
+        const finishReason = choices?.[0]?.finish_reason as string | undefined;
 
-        if (content) {
+        if (text) {
           // Parse <think>...</think> tags from stream
-          thinkBuffer += content;
+          thinkBuffer += text;
 
           while (thinkBuffer.length > 0) {
             if (!inThinkBlock) {
@@ -71,7 +73,7 @@ export async function generateCompletion(options: GenerateOptions): Promise<void
           }
         }
 
-        if (stop) {
+        if (finishReason === 'stop') {
           const timings = parsed.timings as TimingStats | undefined;
           if (timings) {
             onStats(timings);
