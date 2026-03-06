@@ -1,4 +1,4 @@
-import { paramStore, type ParamState } from '../state';
+import { paramStore, DEFAULT_PARAMS, type ParamState } from '../state';
 
 interface SliderConfig {
   key: keyof ParamState;
@@ -95,6 +95,15 @@ export function createSliders(): HTMLElement {
     gap: 10px;
   `;
 
+  const headingRow = document.createElement('div');
+  headingRow.style.cssText = `
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 4px;
+    border-bottom: 1px solid var(--border);
+  `;
+
   const heading = document.createElement('div');
   heading.textContent = 'Parameters';
   heading.style.cssText = `
@@ -104,11 +113,28 @@ export function createSliders(): HTMLElement {
     text-transform: uppercase;
     letter-spacing: 0.05em;
     color: var(--text-secondary);
-    padding-bottom: 4px;
-    border-bottom: 1px solid var(--border);
   `;
 
-  container.appendChild(heading);
+  const resetBtn = document.createElement('button');
+  resetBtn.textContent = 'Reset';
+  resetBtn.title = 'Reset to defaults';
+  resetBtn.style.cssText = `
+    background: transparent;
+    color: var(--text-secondary);
+    font-family: var(--font-ui);
+    font-size: 11px;
+    padding: 0;
+    border: none;
+    cursor: pointer;
+    opacity: 0.7;
+  `;
+  resetBtn.addEventListener('click', () => {
+    paramStore.set({ ...DEFAULT_PARAMS });
+  });
+
+  headingRow.appendChild(heading);
+  headingRow.appendChild(resetBtn);
+  container.appendChild(headingRow);
 
   for (const config of SLIDER_CONFIGS) {
     container.appendChild(createSliderRow(config));

@@ -69,12 +69,19 @@ export function createToolbar(onSettingsClick: () => void): ToolbarElements {
 
 async function loadModels(selectEl: HTMLSelectElement): Promise<void> {
   const { serverUrl } = settingsStore.get();
+  const errorOpt = selectEl.options[0];
+  errorOpt.textContent = 'Loading...';
   try {
     const models = await fetchModels(serverUrl);
     // Keep the default option, remove the rest
     while (selectEl.options.length > 1) {
       selectEl.remove(1);
     }
+    if (models.length === 0) {
+      errorOpt.textContent = 'No models found';
+      return;
+    }
+    errorOpt.textContent = 'Select model...';
     for (const model of models) {
       const opt = document.createElement('option');
       opt.value = model.id;
@@ -87,7 +94,7 @@ async function loadModels(selectEl: HTMLSelectElement): Promise<void> {
       selectEl.value = currentModelId;
     }
   } catch {
-    // Silently fail — models will show as empty
+    errorOpt.textContent = 'Cannot reach server';
   }
 }
 
